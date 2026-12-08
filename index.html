@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag CeBe obligatorio</title>
+<meta name="claude:search" content="Documento técnico del portal de rendiciones que explica un flag por clase de documento (tabla TM016) para cuando el centro de beneficio es obligatorio en SAP S/4HANA. Muestra dos matrices de asientos contables, con el flag inactivo y activo, para apertura, aumento, disminución y cierre de fondo fijo y orden de pago de entregas a rendir. Cada caso tiene botones para descargar o copiar el XML de ejemplo del servicio SOAP de asientos. Estilo artículo de revista técnica, con tablas de asientos y un diagrama de enrutamiento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: documento técnico de diseño contable para el equipo y futuros clientes
+   IDEA un artículo de revista técnica con láminas: cada asiento se lee como un libro diario
+   PICTURE el desvío: TM016 → flag → camino 1 (acreedor contra acreedor) o camino 2 (contra banco)
+   COLOUR blanco, tinta #14110f, ultramar #1d2bd8 para el camino 2, gris frío para el camino 1
+   TYPE Spectral 500 para títulos + Inter para texto y tablas
+   LAYOUT una columna de lectura; láminas y matrices a todo el ancho; en móvil todo apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6170,#a3a7b8);--rule:light-dark(#dfe1e7,#2a2d3d);--soft:light-dark(#f3f4f7,#161828);--blue:light-dark(#1d2bd8,#8a93ff);--bluebg:light-dark(#eceefe,#1a1e4a);--grey:light-dark(#6b7080,#9ca1b3);--greybg:light-dark(#f1f2f5,#1b1d2b);--warn:light-dark(#9a3d00,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:760px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:20ch}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+h3{font-size:21px;margin:0 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:18px;max-width:62ch;margin-top:18px}
+.note{color:var(--mute);font-size:14px}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:6px 22px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--rule);background:var(--bg);font-size:14px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 0}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--blue);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:0;margin-top:30px;border:1px solid var(--rule)}
+.node{padding:20px 22px}
+.node b{display:block;font-family:Spectral,Georgia,serif;font-weight:500;font-size:22px;line-height:1.15;margin-bottom:6px}
+.src{background:var(--soft);border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center}
+.src .chip{display:inline-block;align-self:flex-start;font-size:13px;border:1px solid var(--ink);border-radius:999px;padding:2px 10px;margin-top:10px}
+.p1{background:var(--greybg);border-right:1px solid var(--rule)}
+.p2{background:var(--bluebg)}
+.p1 b{color:var(--grey)}
+.p2 b{color:var(--blue)}
+.leg{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:15px}
+.leg span{display:flex;gap:10px;align-items:baseline}
+.leg i{flex:none;width:44px;font-style:normal;font-size:13px;font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.t1{background:var(--greybg);color:var(--grey);border:1px solid var(--grey)}
+.t2{background:var(--bluebg);color:var(--blue);border:1px solid var(--blue)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px;margin-top:8px}
+.why div{border-top:2px solid var(--ink);padding-top:12px}
+.why div p{font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;text-align:left;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td.dh{font-weight:600;white-space:nowrap}
+.op{margin-top:34px}
+.ophead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+.ophead small{color:var(--mute);font-size:14px}
+.pay{font-size:14px;color:var(--mute);margin-top:8px}
+.m2 th{border-bottom-color:var(--blue)}
+.m2 tr.gl td{background:var(--bluebg)}
+.m2 tr.gl td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.m1 tr.ap td:first-child{box-shadow:inset 3px 0 0 var(--grey)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:10px}
+.box{border:1px solid var(--rule);padding:18px 20px;background:var(--soft)}
+.box ul{margin:6px 0 0;padding-left:20px}
+.box li{margin-bottom:6px}
+pre{overflow-x:auto;background:var(--soft);border:1px solid var(--rule);padding:16px 18px;margin:10px 0 0}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:10px}
+.copy:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.xbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.xbtn{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.m2+.pay+.xbar .xbtn:not(.ghost),#m2 .xbtn:not(.ghost){background:var(--blue);border-color:var(--blue);color:#fff}
+.xbtn.ghost{background:var(--bg);color:var(--ink)}
+.xbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.xnote{font-size:14px;color:var(--mute);border-left:3px solid var(--rule);padding-left:12px;margin-top:6px}
+.pend{color:var(--warn);font-weight:600;white-space:nowrap}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+@media(max-width:820px){.route{grid-template-columns:minmax(0,1fr)}.src,.p1{border-right:0;border-bottom:1px solid var(--rule)}.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none;max-width:45%}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Con centro de beneficio obligatorio, el asiento sale contra banco</h1>
+  <p class="lead">Portal de Rendiciones · diseño contable. Un flag en la tabla <b>TM016</b> decide, por clase de documento, cómo se arma el asiento de las operaciones con el empleado. Si el flag está <b>inactivo</b>, el portal sigue igual que hoy. Si está <b>activo</b>, la contrapartida va a la <b>cuenta de banco que elige el responsable</b> y esa línea lleva el centro de beneficio.</p>
+
+  <div class="route" role="img" aria-label="Diagrama: la TM016 envía cada operación al camino 1 si el flag está inactivo o al camino 2 si está activo">
+    <div class="node src">
+      <b>TM016 · Clase de documento</b>
+      Apertura, aumento, disminución y cierre de fondo fijo, y orden de pago de entregas a rendir.
+      <span class="chip">Flag «CeBe obligatorio»</span>
+    </div>
+    <div class="node p1">
+      <b>Camino 1 · Flag inactivo</b>
+      El centro de beneficio es opcional. Se usa el modelo vigente del portal.
+      <div class="leg">
+        <span><i>Debe</i>Acreedor responsable con CME (saldo del fondo o del anticipo)</span>
+        <span><i>Haber</i>Acreedor, partida normal con vía de pago → F110</span>
+      </div>
+    </div>
+    <div class="node p2">
+      <b>Camino 2 · Flag activo</b>
+      El centro de beneficio es obligatorio. La línea de banco lo lleva y el acreedor lo hereda.
+      <div class="leg">
+        <span><i>Debe</i>Acreedor responsable con CME (saldo del fondo o del anticipo)</span>
+        <span><i>Haber</i>Cuenta de banco seleccionada, con centro de beneficio</span>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Secciones">
+  <a href="#por-que">Por qué existe el flag</a>
+  <a href="#tm016">Configuración TM016</a>
+  <a href="#matriz-1">Matriz 1 · Flag inactivo</a>
+  <a href="#matriz-2">Matriz 2 · Flag activo</a>
+  <a href="#banco">Selección de banco</a>
+  <a href="#checklist">Checklist por cliente</a>
+  <a href="#sustento">Sustento técnico</a>
+</nav>
+
+<section class="band" id="por-que"><div class="wrap">
+  <h2>El acreedor no puede llevar el centro de beneficio por la API</h2>
+  <div class="col"><p>En S/4HANA, cuando la división de documentos (document splitting) exige el centro de beneficio, cada línea del asiento debe tenerlo. Las líneas de acreedor no lo traen solas: lo <b>heredan</b> de las líneas de cuenta de mayor del mismo documento. El modelo vigente arma la apertura con dos líneas de acreedor y ninguna de mayor, así que no hay de dónde heredar.</p></div>
+  <div class="why">
+    <div><h3>Sin línea de mayor</h3><p>Acreedor contra acreedor no tiene línea base. SAP rechaza con <code>GLT2 201</code>: falta el centro de beneficio en la posición 1.</p></div>
+    <div><h3>La API solo lo pasa con la CME «F»</h3><p>El journal entry estándar copia el centro de beneficio de la línea del acreedor <b>solo si la CME es literalmente F</b>. Con cualquier otra CME lo descarta sin avisar.</p></div>
+    <div><h3>La F es estadística</h3><p>La F es la solicitud de anticipo: una partida estadística. Contabilizarla da <code>F5 242</code> y <code>RW 613</code>. Por la API no hay salida con la CME.</p></div>
+    <div><h3>La salida: una línea de mayor</h3><p>Agregar la línea de banco con el centro de beneficio. El acreedor lo hereda y la CME se mantiene, así que el control del saldo por empleado no se pierde.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="tm016" style="background:var(--soft)"><div class="wrap">
+  <h2>Configuración en la TM016</h2>
+  <div class="col"><p>Se agrega una columna nueva a la tabla de maestros <b>TM016 · Clases de documentos solicitud ER y FF</b>. El flag se define por sociedad y por operación, porque depende de cómo cada cliente tenga configurada la división de documentos.</p></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Código</th><th>Operación</th><th>Clave interna</th><th>Flag «CeBe obligatorio»</th><th>Comentario</th></tr></thead>
+    <tbody>
+      <tr><td>M160002</td><td>Apertura de fondo fijo</td><td>FF_CD_SO</td><td><span class="tag t2">Aplica</span></td><td>Primera selección de banco.</td></tr>
+      <tr><td>M160003</td><td>Aumento de fondo fijo</td><td>FF_CD_IN</td><td><span class="tag t2">Aplica</span></td><td>Mismo procedimiento que la apertura.</td></tr>
+      <tr><td>M160005</td><td>Disminución de fondo fijo</td><td>FF_CD_DI</td><td><span class="tag t2">Aplica</span></td><td>El responsable devuelve a la cuenta de banco de la empresa.</td></tr>
+      <tr><td>M160010</td><td>Cierre de caja / cierre de fondo fijo</td><td>—</td><td><span class="tag t2">Aplica</span></td><td>El banco se usa para las diferencias.</td></tr>
+      <tr><td>M160001</td><td>Orden de pago de entrega a rendir</td><td>ER_CD_SO</td><td><span class="tag t2">Aplica</span></td><td>Transferencia: banco seleccionado. Cheque: cuenta fija.</td></tr>
+      <tr><td>M160004 · M160008</td><td>Reposición y reembolso</td><td>FF_CD_RC</td><td><span class="tag t1">No aplica</span></td><td>Ya tienen líneas de gasto con centro de beneficio; el acreedor lo hereda.</td></tr>
+      <tr><td>M160006 · M160007</td><td>Compensación parcial y final</td><td>ER_CP_CO · ER_CF_CO</td><td><span class="tag t1">No aplica</span></td><td>Compensan partidas que ya existen.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:12px">Valor por defecto del flag: inactivo. Así, un cliente que no exige centro de beneficio sigue con el modelo vigente sin cambios.</p>
+</div></section>
+
+<section class="band" id="matriz-1"><div class="wrap">
+  <div class="ophead"><h2>Matriz 1 · Flag inactivo</h2><span class="tag t1">Camino 1 · CeBe opcional</span></div>
+  <div class="col"><p>Es el modelo vigente del portal. Todas las líneas son de acreedor, y la partida normal dispara la propuesta de pago automática (F110).</p>
+  <p class="xnote">Cada caso trae su XML de ejemplo (servicio <code>JournalEntryBulkCreateRequest</code>) con datos de la sociedad B100 en DEV: acreedor 100000961, CeBe B100CM0001, CME E, vía de pago T, banco del acreedor BA002, cuenta de banco 1041011021, gasto 6311210001 con IGV C1. Son valores de guía: reemplazar por los de cada operación.</p></div>
+  <div id="m1"></div>
+</div></section>
+
+<section class="band" id="matriz-2" style="background:var(--soft)"><div class="wrap">
+  <div class="ophead"><h2>Matriz 2 · Flag activo</h2><span class="tag t2">Camino 2 · CeBe obligatorio</span></div>
+  <div class="col"><p>La línea de banco, resaltada, lleva el centro de beneficio y el acreedor lo hereda. La CME se mantiene, así que el saldo sigue abierto por empleado. No se genera orden de pago para F110: el movimiento sale de la cuenta de banco que elige el responsable.</p></div>
+  <div id="m2"></div>
+</div></section>
+
+<section class="band" id="banco"><div class="wrap">
+  <h2>La cuenta de banco siempre la elige el responsable</h2>
+  <div class="col"><p>El camino 2 no necesita un dato nuevo. La cuenta de banco ya se selecciona en cada proceso; el flag solo la usa como contrapartida del asiento.</p></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Proceso</th><th>Momento de selección</th><th>Origen de la cuenta</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Apertura de fondo fijo</td><td>Al registrar la apertura</td><td>Seleccionada por el responsable</td><td>Definido</td></tr>
+      <tr><td>Aumento de fondo fijo</td><td>Al registrar el aumento</td><td>Heredada de la apertura</td><td><span class="pend">Por confirmar</span></td></tr>
+      <tr><td>Disminución de fondo fijo</td><td>Al registrar la disminución</td><td>Seleccionada por el responsable</td><td>Definido</td></tr>
+      <tr><td>Cierre de caja / fondo fijo</td><td>Al cerrar, para las diferencias</td><td>Seleccionada por el responsable</td><td>Definido</td></tr>
+      <tr><td>Orden de pago ER · transferencia</td><td>Al generar la orden</td><td>Seleccionada por el responsable</td><td>Definido</td></tr>
+      <tr><td>Orden de pago ER · cheque</td><td>—</td><td>Cuenta fija configurada</td><td><span class="pend">Por confirmar</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:12px">Queda pendiente definir la configuración de cuentas de banco por proceso de rendiciones.</p>
+</div></section>
+
+<section class="band" id="checklist" style="background:var(--soft)"><div class="wrap">
+  <h2>Checklist para decidir el flag en cada cliente</h2>
+  <div class="cmp">
+    <div class="box">
+      <h3>Revisar en SAP</h3>
+      <ul>
+        <li><b>GSP_VZ3:</b> a qué operación empresarial está asignada cada clase de documento del portal.</li>
+        <li><b>GSP_RD:</b> si el centro de beneficio o el segmento son obligatorios en esa operación.</li>
+        <li><b>T074U:</b> si la CME es estadística o tiene una CME destino configurada.</li>
+        <li><b>SKB1:</b> categoría fiscal de la cuenta asociada y si permite contabilizar sin indicador de impuesto.</li>
+        <li><b>FS00 de las cuentas de banco:</b> grupo de status de campo y centro de beneficio permitido.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Decidir</h3>
+      <ul>
+        <li>CeBe o segmento obligatorio en la división de documentos → <b>flag activo</b>.</li>
+        <li>Sin división de documentos, o con CeBe opcional → <b>flag inactivo</b>.</li>
+        <li>CME estadística o con destino → corregir con FI antes de salir en vivo, sea cual sea el flag.</li>
+        <li>Cuenta asociada que exige impuesto → validar el indicador no gravado de la sociedad.</li>
+        <li>Probar en DEV una operación de cada tipo antes de liberar la configuración.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="sustento"><div class="wrap">
+  <h2>Sustento técnico</h2>
+  <div class="col">
+    <p>Clase estándar <code>CL_FINS_JE_CREATION_REQ_HDLR</code>, método <code>MAP_INPUT_TO_POSTING_INTERFACE</code>, conversión de la línea de acreedor (servicio SOAP <code>JournalEntryBulkCreateRequest</code>):</p>
+  </div>
+  <pre id="abap"><code>" CFD: WCR0009408 WBS Element and Profit Center for DPR in Journal Entry API
+IF &lt;ls_creditor_item&gt;-down_payment_terms-special_glcode = 'F'.
+  ls_accountpay-wbs_element = &lt;ls_creditor_item&gt;-down_payment_terms-wbselement.
+  ls_accountpay-profit_ctr  = &lt;ls_creditor_item&gt;-down_payment_terms-profit_center.
+ENDIF.
+APPEND ls_accountpay TO et_accountpayable.</code></pre>
+  <button class="copy" id="cp" type="button">Copiar código</button>
+  <div class="col" style="margin-top:22px">
+    <p>En el WSDL, el centro de beneficio y el indicador de impuesto de la línea del acreedor solo existen dentro de <code>DownPaymentTerms</code> (tipo <code>JournalEntryCreateRequestJournalEntryDownPaymentCreditor</code>). En la línea de mayor (<code>Item</code>), el centro de beneficio va en <code>AccountAssignment/ProfitCenter</code>.</p>
+    <p>Mensajes observados en DEV: <code>GLT2 201</code> sin línea de mayor; <code>F5 242</code> y <code>RW 613</code> con la CME F; <code>RW 609</code> como error general del documento.</p>
+    <p class="note">Una ampliación ABAP que pase el centro de beneficio con otras CME es técnicamente posible, pero se descarta: va contra Clean Core y contra el modelo SaaS del portal.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Portal de Rendiciones · diseño del flag «CeBe obligatorio» por clase de documento. Las cuentas se describen por su función; los números de cuenta se configuran por cliente.</div></footer>
+
+<script>
+{
+const ops=[
+ {n:'Apertura de fondo fijo',c:'M160002',
+  a:[['1','Debe','Acreedor responsable con CME','Cuenta especial del fondo','Saldo del fondo entregado, abierto por empleado'],
+     ['2','Haber','Acreedor responsable','Cuenta asociada de acreedores','Partida normal con vía de pago']],
+  ap:'Pago: la partida 2 entra en la propuesta de pago automática (F110).',
+  b:[['1','Debe','Acreedor responsable con CME','Cuenta especial del fondo','Hereda el centro de beneficio de la línea 2',0],
+     ['2','Haber','Cuenta de banco seleccionada','Cuenta de mayor','Lleva el centro de beneficio del fondo o la caja',1]],
+  bp:'Pago: sale de la cuenta de banco elegida en la apertura. No hay orden de pago para F110.'},
+ {n:'Aumento de fondo fijo',c:'M160003',
+  a:[['1','Debe','Acreedor responsable con CME','Cuenta especial del fondo','Importe del aumento'],
+     ['2','Haber','Acreedor responsable','Cuenta asociada de acreedores','Partida normal con vía de pago']],
+  ap:'Pago: F110 por el importe del aumento.',
+  b:[['1','Debe','Acreedor responsable con CME','Cuenta especial del fondo','Importe del aumento; hereda el centro de beneficio',0],
+     ['2','Haber','Cuenta de banco','Cuenta de mayor','Con centro de beneficio; banco heredado de la apertura (por confirmar)',1]],
+  bp:'Pago: sale de la cuenta de banco del fondo.'},
+ {n:'Disminución de fondo fijo',c:'M160005',
+  a:[['1','Debe','Acreedor responsable','Cuenta asociada de acreedores','Importe que el responsable devuelve'],
+     ['2','Haber','Acreedor responsable con CME','Cuenta especial del fondo','Reduce el saldo del fondo']],
+  ap:'Cobro: el responsable deposita en la cuenta de banco de la empresa; la partida 1 se compensa después.',
+  b:[['1','Debe','Cuenta de banco seleccionada','Cuenta de mayor','Con centro de beneficio; recibe la devolución',1],
+     ['2','Haber','Acreedor responsable con CME','Cuenta especial del fondo','Reduce el saldo del fondo; hereda el centro de beneficio',0]],
+  bp:'Cobro: queda registrado directo en la cuenta de banco elegida.'},
+ {n:'Cierre de caja / cierre de fondo fijo',c:'M160010',
+  a:[['1…n','Debe','Gastos rendidos','Cuentas de gasto','Con centro de beneficio e indicador de impuesto'],
+     ['n+1','Haber','Acreedor responsable con CME','Cuenta especial del fondo','Netea el saldo del fondo'],
+     ['dif.','Haber / Debe','Acreedor responsable','Cuenta asociada de acreedores','Diferencia: reembolso al responsable (F110) o devolución']],
+  ap:'Diferencias: el reembolso es automático y va a F110; la devolución se registra aparte.',
+  b:[['1…n','Debe','Gastos rendidos','Cuentas de gasto','Con centro de beneficio e indicador de impuesto',0],
+     ['n+1','Haber','Acreedor responsable con CME','Cuenta especial del fondo','Netea el saldo del fondo',0],
+     ['dif.','Haber / Debe','Cuenta de banco seleccionada','Cuenta de mayor','Diferencia contra banco, con centro de beneficio',1]],
+  bp:'Diferencias: reembolso (Haber banco) o devolución (Debe banco) en la cuenta elegida al cerrar.'},
+ {n:'Orden de pago de entrega a rendir',c:'M160001',
+  a:[['1','Debe','Acreedor responsable con CME','Cuenta especial de entregas a rendir','Anticipo entregado, abierto por empleado'],
+     ['2','Haber','Acreedor responsable','Cuenta asociada de acreedores','Partida normal con vía de pago (transferencia o cheque)']],
+  ap:'Pago: F110 según la vía de pago.',
+  b:[['1','Debe','Acreedor responsable con CME','Cuenta especial de entregas a rendir','Hereda el centro de beneficio',0],
+     ['2','Haber','Cuenta de banco','Cuenta de mayor','Transferencia: banco seleccionado. Cheque: cuenta fija (por confirmar)',1]],
+  bp:'Pago: sale de la cuenta de banco según la vía de pago.'}
+];
+/* ---------- XML de ejemplo (datos DEV B100) ---------- */
+const S={soc:'B100',bp:'100000961',cebe:'B100CM0001',cme:'E',via:'T',bco:'BA002',gl_banco:'1041011021',gl_gasto:'6311210001',iva:'C1',user:'82540719',fdoc:'2026-12-04',fcon:'2026-12-07'};
+const amt=(v,dc)=>(dc==='H'?'-':'')+v.toFixed(2);
+const cred=(p,dc,v,txt,o={})=>`
+                    <CreditorItem>
+                        <ReferenceDocumentItem>${p}</ReferenceDocumentItem>
+                        <CompanyCode>${S.soc}</CompanyCode>
+                        <Creditor>${S.bp}</Creditor>
+                        <AmountInTransactionCurrency currencyCode="PEN">${amt(v,dc)}</AmountInTransactionCurrency>
+                        <DebitCreditCode>${dc}</DebitCreditCode>
+                        <DocumentItemText>${txt}</DocumentItemText>
+                        <AssignmentReference>${o.ref}</AssignmentReference>${o.cme?`
+                        <DownPaymentTerms>
+                            <SpecialGLCode>${S.cme}</SpecialGLCode>
+                        </DownPaymentTerms>`:''}${o.pay?`
+                        <PaymentTerms>
+                            <DueCalculationBaseDate>${S.fdoc}</DueCalculationBaseDate>
+                            <PaymentMethod>${S.via}</PaymentMethod>
+                            <PartnerBankType>${S.bco}</PartnerBankType>
+                        </PaymentTerms>`:''}
+                    </CreditorItem>`;
+const item=(p,gl,dc,v,txt,o={})=>`
+                    <Item>
+                        <ReferenceDocumentItem>${p}</ReferenceDocumentItem>
+                        <CompanyCode>${S.soc}</CompanyCode>
+                        <GLAccount>${gl}</GLAccount>
+                        <AmountInTransactionCurrency currencyCode="PEN">${amt(v,dc)}</AmountInTransactionCurrency>
+                        <DebitCreditCode>${dc}</DebitCreditCode>
+                        <DocumentItemText>${txt}</DocumentItemText>
+                        <AssignmentReference>${o.ref}</AssignmentReference>${o.tax?`
+                        <Tax>
+                            <TaxCode>${S.iva}</TaxCode>
+                        </Tax>`:''}
+                        <AccountAssignment>
+                            <ProfitCenter>${S.cebe}</ProfitCenter>
+                        </AccountAssignment>
+                    </Item>`;
+const ptax=(p,base,v)=>`
+                    <ProductTaxItem>
+                        <ReferenceDocumentItem>${p}</ReferenceDocumentItem>
+                        <TaxCode>${S.iva}</TaxCode>
+                        <ConditionType>MWVS</ConditionType>
+                        <AmountInTransactionCurrency currencyCode="PEN">${v.toFixed(2)}</AmountInTransactionCurrency>
+                        <DebitCreditCode>S</DebitCreditCode>
+                        <TaxBaseAmountInTransCrcy currencyCode="PEN">${base.toFixed(2)}</TaxBaseAmountInTransCrcy>
+                    </ProductTaxItem>`;
+const env=(caso,blart,ref,head,body)=>`<?xml version="1.0" encoding="UTF-8"?>
+<!-- ${caso}
+     DATOS DE EJEMPLO (sociedad B100, ambiente DEV). Reemplazar por los valores reales de cada operación. -->
+<soapenv:Envelope
+    xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+    xmlns:sfin="http://sap.com/xi/SAPSCORE/SFIN">
+    <soapenv:Header></soapenv:Header>
+    <soapenv:Body>
+        <sfin:JournalEntryBulkCreateRequest>
+            <MessageHeader>
+                <CreationDateTime>2026-12-07T21:24:40.430Z</CreationDateTime>
+            </MessageHeader>
+            <JournalEntryCreateRequest>
+                <MessageHeader>
+                    <CreationDateTime>2026-12-07T21:24:40.430Z</CreationDateTime>
+                </MessageHeader>
+                <JournalEntry>
+                    <OriginalReferenceDocumentType>BKPFF</OriginalReferenceDocumentType>
+                    <BusinessTransactionType>RFBU</BusinessTransactionType>
+                    <AccountingDocumentType>${blart}</AccountingDocumentType>
+                    <DocumentReferenceID>${ref}</DocumentReferenceID>
+                    <DocumentHeaderText>${head}</DocumentHeaderText>
+                    <CreatedByUser>${S.user}</CreatedByUser>
+                    <CompanyCode>${S.soc}</CompanyCode>
+                    <DocumentDate>${S.fdoc}</DocumentDate>
+                    <PostingDate>${S.fcon}</PostingDate>${body}
+                </JournalEntry>
+            </JournalEntryCreateRequest>
+        </sfin:JournalEntryBulkCreateRequest>
+    </soapenv:Body>
+</soapenv:Envelope>
+`;
+const X={
+ M160002:{f:'Apertura_FF',
+  off:()=>{const r='FF-AFF-00000001';return env('Apertura de fondo fijo · Flag inactivo (camino 1)','KA',r,'Apertura FF '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME (saldo del fondo) -->'+cred(1,'S',2000,'Apertura Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - acreedor responsable, partida normal con vía de pago (F110) -->'+cred(2,'H',2000,'Orden de pago '+r,{ref:r,pay:1}))},
+  on:()=>{const r='FF-AFF-00000001';return env('Apertura de fondo fijo · Flag activo (camino 2)','KA',r,'Apertura FF '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME; hereda el CeBe de la línea 2 -->'+cred(1,'S',2000,'Apertura Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - cuenta de banco seleccionada en la apertura, con CeBe -->'+item(2,S.gl_banco,'H',2000,'Salida banco apertura '+r,{ref:r}))}},
+ M160003:{f:'Aumento_FF',
+  off:()=>{const r='FF-IFF-00000001';return env('Aumento de fondo fijo · Flag inactivo (camino 1)','CI',r,'Aumento FF '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME (importe del aumento) -->'+cred(1,'S',1000,'Aumento Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - acreedor responsable, partida normal con vía de pago (F110) -->'+cred(2,'H',1000,'Orden de pago '+r,{ref:r,pay:1}))},
+  on:()=>{const r='FF-IFF-00000001';return env('Aumento de fondo fijo · Flag activo (camino 2)','CI',r,'Aumento FF '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME; hereda el CeBe -->'+cred(1,'S',1000,'Aumento Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - cuenta de banco del fondo (heredada de la apertura), con CeBe -->'+item(2,S.gl_banco,'H',1000,'Salida banco aumento '+r,{ref:r}))}},
+ M160005:{f:'Disminucion_FF',
+  off:()=>{const r='FF-DFF-00000001';return env('Disminución de fondo fijo · Flag inactivo (camino 1)','CD',r,'Disminución FF '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable, partida normal (importe que devuelve) -->'+cred(1,'S',500,'Devolución responsable '+r,{ref:r})+
+   '\n                    <!-- (2) Haber - acreedor responsable con CME (reduce el saldo del fondo) -->'+cred(2,'H',500,'Disminución Fondo Fijo '+r,{ref:r,cme:1}))},
+  on:()=>{const r='FF-DFF-00000001';return env('Disminución de fondo fijo · Flag activo (camino 2)','CD',r,'Disminución FF '+r,
+   '\n                    <!-- (1) Debe - cuenta de banco seleccionada, recibe la devolución, con CeBe -->'+item(1,S.gl_banco,'S',500,'Ingreso banco disminución '+r,{ref:r})+
+   '\n                    <!-- (2) Haber - acreedor responsable con CME; hereda el CeBe -->'+cred(2,'H',500,'Disminución Fondo Fijo '+r,{ref:r,cme:1}))}},
+ M160010:{f:'Cierre_FF',
+  off:()=>{const r='FF-AFF-00000001';return env('Cierre de caja / fondo fijo · Flag inactivo (camino 1)','01',r,'Cierre FF '+r,
+   '\n                    <!-- (1) Debe - gasto rendido, con CeBe e indicador de IGV -->'+item(1,S.gl_gasto,'S',1800,'Gasto rendido cierre '+r,{ref:r,tax:1})+
+   '\n                    <!-- (2) Haber - acreedor responsable con CME (netea el saldo del fondo) -->'+cred(2,'H',2000,'Cierre Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (3) Haber - diferencia: reembolso al responsable, partida normal con vía de pago (F110) -->'+cred(3,'H',124,'Reembolso diferencia '+r,{ref:r,pay:1})+
+   '\n                    <!-- (4) IGV crédito fiscal 18% -->'+ptax(4,1800,324))},
+  on:()=>{const r='FF-AFF-00000001';return env('Cierre de caja / fondo fijo · Flag activo (camino 2)','01',r,'Cierre FF '+r,
+   '\n                    <!-- (1) Debe - gasto rendido, con CeBe e indicador de IGV -->'+item(1,S.gl_gasto,'S',1800,'Gasto rendido cierre '+r,{ref:r,tax:1})+
+   '\n                    <!-- (2) Haber - acreedor responsable con CME (netea el saldo del fondo) -->'+cred(2,'H',2000,'Cierre Fondo Fijo '+r,{ref:r,cme:1})+
+   '\n                    <!-- (3) Haber - diferencia contra la cuenta de banco seleccionada al cerrar, con CeBe -->'+item(3,S.gl_banco,'H',124,'Reembolso diferencia banco '+r,{ref:r})+
+   '\n                    <!-- (4) IGV crédito fiscal 18% -->'+ptax(4,1800,324))}},
+ M160001:{f:'Orden_Pago_ER',
+  off:()=>{const r='ER-VTC-00000001';return env('Orden de pago de entrega a rendir · Flag inactivo (camino 1)','KA',r,'Orden de pago ER '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME (anticipo de la ER) -->'+cred(1,'S',800,'Anticipo ER '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - acreedor responsable, partida normal con vía de pago (F110) -->'+cred(2,'H',800,'Orden de pago '+r,{ref:r,pay:1}))},
+  on:()=>{const r='ER-VTC-00000001';return env('Orden de pago de entrega a rendir · Flag activo (camino 2)','KA',r,'Orden de pago ER '+r,
+   '\n                    <!-- (1) Debe - acreedor responsable con CME; hereda el CeBe -->'+cred(1,'S',800,'Anticipo ER '+r,{ref:r,cme:1})+
+   '\n                    <!-- (2) Haber - cuenta de banco (transferencia: seleccionada; cheque: cuenta fija), con CeBe -->'+item(2,S.gl_banco,'H',800,'Salida banco ER '+r,{ref:r}))}}
+};
+let dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+const local=(name,xml)=>{const u=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+const flash=(b,t)=>{const o=b.dataset.t||b.textContent;b.dataset.t=o;b.textContent=t;setTimeout(()=>{b.textContent=o},2200)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-x]');if(!b)return;
+  const [code,mode,act]=b.dataset.x.split('|');const c=X[code];const xml=c[mode]();
+  const name=`B100_${c.f}_${mode==='on'?'flag-activo':'flag-inactivo'}.xml`;
+  if(act==='copy'){navigator.clipboard.writeText(xml).then(()=>flash(b,'Copiado'),()=>flash(b,'No se pudo copiar'));return}
+  if(dl){dl.save({filename:name,data:xml}).then(()=>flash(b,'Descargado'),()=>flash(b,'Descarga cancelada'))}
+  else{try{local(name,xml);flash(b,'Descargado')}catch(err){flash(b,'Usa Copiar XML')}}
+});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const head='<thead><tr><th>Pos.</th><th>D/H</th><th>Línea</th><th>Cuenta</th><th>Detalle</th></tr></thead>';
+const block=(o,rows,pay,cls,flag)=>`<div class="op"><div class="ophead"><h3>${esc(o.n)}</h3><small>TM016 · ${esc(o.c)}</small></div><div class="scroll"><table class="stack ${cls}">${head}<tbody>${rows.map(r=>`<tr class="${flag?(r[5]?'gl':''):(r[2].includes('CME')?'':'ap')}"><td>${esc(r[0])}</td><td class="dh">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('')}</tbody></table></div><p class="pay">${esc(pay)}</p><div class="xbar"><button type="button" class="xbtn" data-x="${o.c}|${flag?'on':'off'}|dl">Descargar XML</button><button type="button" class="xbtn ghost" data-x="${o.c}|${flag?'on':'off'}|copy">Copiar XML</button></div></div>`;
+document.getElementById('m1').innerHTML=ops.map(o=>block(o,o.a,o.ap,'m1',false)).join('');
+document.getElementById('m2').innerHTML=ops.map(o=>block(o,o.b,o.bp,'m2',true)).join('');
+const cp=document.getElementById('cp');
+cp.addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('abap').textContent).then(()=>{cp.textContent='Copiado'},()=>{cp.textContent='No se pudo copiar'})});
+}
+</script>
+</body>
+</html>
